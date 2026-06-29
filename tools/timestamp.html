@@ -1,0 +1,60 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>时间戳转换 - DevTools</title>
+<style>
+:root{--bg:#0f172a;--card:#1e293b;--accent:#38bdf8;--text:#e2e8f0;--muted:#94a3b8;--radius:8px}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+a{color:var(--accent);text-decoration:none}
+nav{padding:1rem 1.5rem;border-bottom:1px solid #334155;display:flex;align-items:center;gap:1rem}
+nav h1{font-size:1.2rem}
+nav .back{font-size:.85rem;color:var(--muted)}
+.container{max-width:960px;margin:0 auto;padding:1.5rem}
+.label{display:block;margin-bottom:.3rem;color:var(--muted);font-size:.85rem}
+input[type=text]{width:100%;padding:.7rem 1rem;background:var(--card);color:var(--text);border:1px solid #33415b;
+border-radius:var(--radius);font-family:monospace;font-size:.9rem}
+input[type=text]:focus{outline:none;border-color:var(--accent)}
+.btn-row{display:flex;gap:.5rem;margin:.8rem 0;flex-wrap:wrap}
+button{background:var(--accent);color:#0f172a;border:none;padding:.5rem 1.2rem;border-radius:var(--radius);
+cursor:pointer;font-weight:600;font-size:.85rem}
+button:hover{opacity:.85}
+button.secondary{background:#334155;color:var(--text)}
+.now{font-size:1.5rem;text-align:center;padding:1rem;color:var(--accent);font-family:monospace}
+.result{background:var(--card);border-radius:var(--radius);padding:1rem;font-family:monospace;font-size:.85rem;line-height:2}
+.result div{display:flex;justify-content:space-between}
+.result .lbl{color:var(--muted)}
+.result .val{cursor:pointer;padding:.2rem .5rem;border-radius:4px}
+.result .val:hover{background:#334155}
+</style>
+</head>
+<body>
+<nav>
+<span class="back">&larr; <a href="/">DevTools</a></span>
+<h1>时间戳转换</h1>
+</nav>
+<div class="container">
+<div class="now" id="now"></div>
+<div class="label">Unix 时间戳 (秒)</div>
+<input type="text" id="ts" placeholder="输入时间戳，如 1751184000">
+<div class="btn-row"><button onclick="fromTs()">转换为日期</button><button class="secondary" onclick="toTs()">从日期获取时间戳</button></div>
+<div class="label" style="margin-top:1rem">本地日期</div>
+<input type="text" id="dateStr" placeholder="输入日期，如 2026-06-29 12:00:00">
+<div class="result" id="results">
+<div><span class="lbl">UTC 时间</span><span class="val" id="rUtc" onclick="copy(this.textContent)"></span></div>
+<div><span class="lbl">本地时间</span><span class="val" id="rLocal" onclick="copy(this.textContent)"></span></div>
+<div><span class="lbl">毫秒时间戳</span><span class="val" id="rMs" onclick="copy(this.textContent)"></span></div>
+</div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let timer=setInterval(()=>{now.textContent=new Date().toLocaleString('zh-CN',{timeZone:'Asia/Shanghai'})},1000);
+function fromTs(){let s=ts.value.trim();if(!/^\d+$/.test(s))return alert('请输入有效数字');let d=new Date(s*1000);show(d)}
+function toTs(){let v=dateStr.value.trim();if(!v)return;let d=new Date(v);show(d)}
+function show(d){if(isNaN(d))return alert('无法解析的日期');rUtc.textContent=d.toISOString();rLocal.textContent=d.toLocaleString('zh-CN');rMs.textContent=d.getTime()}
+function copy(t){navigator.clipboard.writeText(t)}
+</script>
+</body>
+</html>

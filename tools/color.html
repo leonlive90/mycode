@@ -1,0 +1,60 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>颜色转换 - DevTools</title>
+<style>
+:root{--bg:#0f172a;--card:#1e293b;--accent:#38bdf8;--text:#e2e8f0;--muted:#94a3b8;--radius:8px}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+a{color:var(--accent);text-decoration:none}
+nav{padding:1rem 1.5rem;border-bottom:1px solid #334155;display:flex;align-items:center;gap:1rem}
+nav h1{font-size:1.2rem}
+nav .back{font-size:.85rem;color:var(--muted)}
+.container{max-width:960px;margin:0 auto;padding:1.5rem}
+.label{display:block;margin-bottom:.3rem;color:var(--muted);font-size:.85rem}
+input[type=text]{width:100%;padding:.7rem 1rem;background:var(--card);color:var(--text);border:1px solid #33415b;
+border-radius:var(--radius);font-family:monospace;font-size:.9rem}
+input[type=text]:focus{outline:none;border-color:var(--accent)}
+input[type=color]{width:60px;height:40px;border:none;border-radius:var(--radius);cursor:pointer;background:transparent}
+.btn-row{display:flex;gap:.5rem;margin:.8rem 0;flex-wrap:wrap}
+button{background:var(--accent);color:#0f172a;border:none;padding:.5rem 1.2rem;border-radius:var(--radius);
+cursor:pointer;font-weight:600;font-size:.85rem}
+button:hover{opacity:.85}
+button.secondary{background:#334155;color:var(--text)}
+.preview{width:100%;height:80px;border-radius:var(--radius);margin:1rem 0;border:1px solid #33415b}
+.result{background:var(--card);border-radius:var(--radius);padding:1rem;font-family:monospace;font-size:.85rem;line-height:1.8}
+.result div{display:flex;justify-content:space-between;align-items:center}
+.result .label2{color:var(--muted)}
+.result .value{cursor:pointer;padding:.2rem .5rem;border-radius:4px}
+.result .value:hover{background:#334155}
+</style>
+</head>
+<body>
+<nav>
+<span class="back">&larr; <a href="/">DevTools</a></span>
+<h1>颜色转换器</h1>
+</nav>
+<div class="container">
+<input type="color" id="picker" value="#38bdf8">
+<input type="text" id="hex" placeholder="输入 HEX 颜色值，如 #38bdf8" style="margin-top:.8rem">
+<div class="btn-row"><button onclick="convertHex()">转换</button><button class="secondary" onclick="clearAll()">清空</button></div>
+<div class="preview" id="preview"></div>
+<div class="result" id="results">
+<div><span class="label2">HEX</span><span class="value" id="rHex" onclick="copy(this.textContent)"></span></div>
+<div><span class="label2">RGB</span><span class="value" id="rRgb" onclick="copy(this.textContent)"></span></div>
+<div><span class="label2">HSL</span><span class="value" id="rHsl" onclick="copy(this.textContent)"></span></div>
+</div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+function hexToRgb(h){let r=/^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(h);return r?{r:parseInt(r[1],16),g:parseInt(r[2],16),b:parseInt(r[3],16)}:null}
+function rgbToHsl(r,g,b){r/=255;g/=255;b/=255;let mx=Math.max(r,g,b),mn=Math.min(r,g,b),h,s,l=(mx+mn)/2;if(mx===mn){h=s=0}else{let d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);switch(mx){case r:h=((g-b)/d+(g<b)?6:0)/6;break;case g:h=((b-r)/d+2)/6;break;case b:h=((r-g)/d+4)/6;break}}return{h:Math.round(h*360),s:Math.round(s*100),l:Math.round(l*100)}}
+function convertHex(){let h=hex.value.trim();if(!/^#[0-9a-fA-F]{6}$/.test(h)){alert('请输入有效的 HEX 颜色值');return}let c=hexToRgb(h);if(!c)return;picker.value=h;preview.style.background=h;rHex.textContent=h;rRgb.textContent='rgb('+c.r+', '+c.g+', '+c.b+')';let hsl=rgbToHsl(c.r,c.g,c.b);rHsl.textContent='hsl('+hsl.h+', '+hsl.s+'%, '+hsl.l+'%)'}
+function clearAll(){hex.value='';preview.style.background='transparent'}
+function copy(t){navigator.clipboard.writeText(t);alert('已复制: '+t)}
+picker.oninput=function(){hex.value=this.value;convertHex()};
+</script>
+</body>
+</html>
